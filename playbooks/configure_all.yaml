@@ -1,0 +1,13 @@
+# project-root/ansible/playbooks/configure_all.yaml
+- name: Configure Tomcat, Splunk UF, and Node Exporter
+  hosts: all
+  become: true
+  vars:
+    splunk_rpm_url: "https://download.splunk.com/products/universalforwarder/releases/9.1.1/linux/splunkforwarder-9.1.1-64e843ea36b1.x86_64.rpm"
+    node_exporter_url: "https://github.com/prometheus/node_exporter/releases/download/v1.6.1/node_exporter-1.6.1.linux-amd64.tar.gz"
+  roles:
+    - tomcat
+    - role: splunk
+      vars:
+        splunk_indexer: "{{ splunk_indexer }}"
+    - node_exporter

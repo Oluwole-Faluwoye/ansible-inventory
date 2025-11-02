@@ -1,0 +1,16 @@
+# project-root/ansible/playbooks/roles/tomcat/tasks/main.yaml
+- name: Ensure necessary packages
+  package:
+    name: [wget, python3, tar, unzip, java-17-amazon-corretto]
+    state: present
+
+- name: Install Tomcat
+  shell: amazon-linux-extras install -y tomcat8.5
+  args:
+    creates: /usr/share/tomcat
+
+- name: Enable and start Tomcat
+  systemd:
+    name: tomcat
+    enabled: yes
+    state: started

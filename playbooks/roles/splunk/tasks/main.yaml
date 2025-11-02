@@ -1,0 +1,32 @@
+# project-root/ansible/playbooks/roles/splunk/tasks/main.yaml
+- name: Download Splunk UF RPM
+  get_url:
+    url: "{{ splunk_rpm_url }}"
+    dest: /tmp/splunkforwarder.rpm
+    mode: '0644'
+
+- name: Install Splunk UF
+  yum:
+    name: /tmp/splunkforwarder.rpm
+    state: present
+  register: splunk_install
+
+- name: Start Splunk UF and accept license
+  shell: /opt/splunkforwarder/bin/splunk start --accept-license --answer-yes --no-prompt || true
+  when: splunk_install is changed
+
+- name: Configure Splunk forward-server and monitors (if indexer provided)
+  when: splunk_indexer is defined and splunk_indexer != ""
+  block:
+    - name: Add forward-server
+      shell: >
+        /opt/splunkforwarder/bin/splunk add forward-server {{ splunk_indexer }}:9997 -auth admin:adminadmin || true
+      args: { warn: false }
+
+    - name: Add monitor for Tomcat logs
+      shell: /opt/splunkforwarder/bin/splunk add monitor /var/log/tomcat || true
+      args: { warn: false }
+
+    - name: Restart Splunk forwarder
+      shell: /opt/splunkforwarder/bin/splunk restart
+      args: { warn: false }

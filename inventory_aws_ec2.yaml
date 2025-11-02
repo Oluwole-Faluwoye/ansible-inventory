@@ -1,0 +1,14 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-west-2
+filters:
+  instance-state-name: running
+keyed_groups:
+  - key: tags.Environment
+    prefix: tag_Environment_
+compose:
+  ansible_host: public_ip_address   # This sets the host's SSH target to the public IP
+  ansible_user: ansibleadmin        # Default remote user
+hostnames:
+  - public_ip_address                # Hostname used in inventory
+strict: False                        # Don't fail if things are missing
